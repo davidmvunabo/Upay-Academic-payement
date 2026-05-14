@@ -1,0 +1,284 @@
+@startuml UPay_Classe_Admin
+!theme plain
+title "UPay - Diagramme de Classes : Module Administration"
+
+' Classe principale Administrateur
+class Administrateur {
+  -id: int
+  -username: string
+  -mot_de_passe: string
+  -nom: string
+  -email: string
+  -derniere_connexion: datetime
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +authenticate(username, password): Administrateur|array
+  +updateProfile(id, data): boolean
+  +getStatistics(): array
+  +getAllLogs(filters): array
+  +exportLogs(format, filters): string
+}
+
+' Classe Année Académique
+class AnneeAcademique {
+  -id: int
+  -annee: string
+  -date_debut: date
+  -date_fin: date
+  -est_active: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +create(data): boolean
+  +update(id, data): boolean
+  +delete(id): boolean
+  +activate(id): boolean
+  +deactivate(id): boolean
+  +getAll(): array
+  +getActive(): array
+  +findById(id): array
+  +validateData(data): array
+}
+
+' Classe Type Frais
+class TypeFrais {
+  -id: int
+  -nom: string
+  -code: string
+  -description: string
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +create(data): boolean
+  +update(id, data): boolean
+  +delete(id): boolean
+  +getAll(): array
+  +getActive(): array
+  +findById(id): array
+  +codeExists(code, excludeId): boolean
+  +validateData(data): array
+}
+
+' Classe Facultad
+class Faculte {
+  -id: int
+  -nom: string
+  -sigle: string
+  -email: string
+  -mot_de_passe: string
+  -telephone: string
+  -description: string
+  -est_valide: boolean
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +register(data): boolean
+  +validate(id): boolean
+  +reject(id): boolean
+  +getPending(): array
+  +getActive(): array
+  +getAll(): array
+  +updateProfile(id, data): boolean
+  +toggleActive(id): boolean
+  +getStatistics(): array
+  +emailExists(email, excludeId): boolean
+  +sigleExists(sigle, excludeId): boolean
+}
+
+' Classe Comptabilité
+class Comptabilite {
+  -id: int
+  -nom: string
+  -sigle: string
+  -email: string
+  -mot_de_passe: string
+  -telephone: string
+  -est_valide: boolean
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +register(data): boolean
+  +validate(id): boolean
+  +reject(id): boolean
+  +getPending(): array
+  +getActive(): array
+  +getAll(): array
+  +updateProfile(id, data): boolean
+  +toggleActive(id): boolean
+  +getStatistics(): array
+  +emailExists(email, excludeId): boolean
+}
+
+' Classe Étudiant (pour gestion admin)
+class Etudiant {
+  -id: int
+  -matricule: string
+  -nom_complet: string
+  -email: string
+  -faculte_id: int
+  -filiere_id: int
+  -promotion_id: int
+  -annee_academique_id: int
+  -est_actif: boolean
+  -est_bloque: boolean
+  -created_at: datetime
+  --
+  +block(id): boolean
+  +unblock(id): boolean
+  +toggleBlock(id): boolean
+  +getAll(filters): array
+  +getBlocked(): array
+  +getStatistics(): array
+  +search(criteria): array
+  +export(format, filters): string
+}
+
+' Classe Log/Audit
+class Log {
+  -id: int
+  -utilisateur_type: enum
+  -utilisateur_id: int
+  -action: string
+  -description: string
+  -ip_address: string
+  -user_agent: string
+  -donnees_avant: json
+  -donnees_apres: json
+  -created_at: datetime
+  --
+  +create(data): boolean
+  +getByUtilisateur(type, id): array
+  +getByAction(action): array
+  +getByDateRange(startDate, endDate): array
+  +getAll(filters): array
+  +export(format, filters): string
+  +cleanOldLogs(daysToKeep): int
+}
+
+' Classe Configuration Système
+class ConfigurationSysteme {
+  -id: int
+  -cle: string
+  -valeur: string
+  -description: string
+  -type: enum
+  -est_public: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +get(cle): string
+  +set(cle, valeur): boolean
+  +getAll(): array
+  +updateMultiple(data): boolean
+  +validateConfig(data): array
+}
+
+' Classe Notification Système
+class NotificationSysteme {
+  -id: int
+  -titre: string
+  -message: string
+  -destinataires: json
+  -type: enum
+  -statut: enum
+  -date_envoi: datetime
+  -created_at: datetime
+  --
+  +create(data): boolean
+  +sendToAll(type, titre, message): boolean
+  +sendToRole(role, titre, message): boolean
+  +getStatistiques(): array
+}
+
+' Classe Backup/Archivage
+class BackupManager {
+  -id: int
+  -nom_fichier: string
+  -type: enum
+  -taille: int
+  -chemin: string
+  -statut: enum
+  -date_creation: datetime
+  -date_expiration: datetime
+  --
+  +createBackup(type): string
+  +restoreBackup(backupId): boolean
+  +listBackups(): array
+  +deleteBackup(backupId): boolean
+  +scheduleBackup(type, schedule): boolean
+  +cleanupOldBackups(): int
+}
+
+' Classe Rapport Système
+class RapportSysteme {
+  -id: int
+  -nom: string
+  -type: enum
+  -parametres: json
+  -format: enum
+  -chemin_fichier: string
+  -date_generation: datetime
+  -genere_par: int
+  --
+  +generate(type, parametres, format): string
+  +getByType(type): array
+  +getByUser(userId): array
+  +delete(id): boolean
+  +cleanupOldReports(): int
+}
+
+' Relations
+Administrateur ||--o{ Log : génère
+Administrateur ||--o{ RapportSysteme : génère
+Administrateur ||--o{ ConfigurationSysteme : configure
+Administrateur ||--o{ NotificationSysteme : envoie
+
+Administrateur ||--o{ Faculte : valide
+Administrateur ||--o{ Comptabilite : valide
+Administrateur ||--o{ Etudiant : bloque/débloque
+
+AnneeAcademique ||--o{ Etudiant : année
+AnneeAcademique ||--o{ TypeFrais : année
+
+Faculte ||--o{ Etudiant : étudiants
+Faculte ||--o{ Filiere : filières
+
+Etudiant ||--o{ Log : actions
+
+' Classes utilitaires
+class SystemHealth {
+  -status: string
+  -version: string
+  -database_status: boolean
+  -disk_usage: int
+  -memory_usage: int
+  -last_backup: datetime
+  -active_users: int
+  --
+  +checkHealth(): array
+  +getMetrics(): array
+  +sendAlert(alert): boolean
+}
+
+class AuditTrail {
+  -id: int
+  -table_nom: string
+  -enregistrement_id: int
+  -action: string
+  -donnees_avant: json
+  -donnees_apres: json
+  -utilisateur_id: int
+  -timestamp: datetime
+  --
+  +logChange(table, recordId, action, oldData, newData, userId): boolean
+  +getHistory(table, recordId): array
+  +getChangesByUser(userId, dateRange): array
+}
+
+AuditTrail }o--|| Log : étend
+
+@enduml

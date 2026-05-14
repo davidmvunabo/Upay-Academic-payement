@@ -1,0 +1,260 @@
+@startuml UPay_Classe_Etudiant
+!theme plain
+title "UPay - Diagramme de Classes : Module Étudiant"
+
+' Classe principale Étudiant
+class Etudiant {
+  -id: int
+  -matricule: string
+  -nom_complet: string
+  -email: string
+  -mot_de_passe: string
+  -faculte_id: int
+  -filiere_id: int
+  -promotion_id: int
+  -annee_academique_id: int
+  -adresse: string
+  -telephone: string
+  -photo: string
+  -est_actif: boolean
+  -est_bloque: boolean
+  -date_inscription: datetime
+  -derniere_connexion: datetime
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +register(data): boolean
+  +authenticate(matricule, password): Etudiant|array
+  +getWithDetails(id): array
+  +getByFaculte(faculteId, filters): array
+  +searchByMatricule(matricule): array
+  +countByFaculte(faculteId): int
+  +toggleBlock(id): boolean
+  +updateProfile(id, data): boolean
+  +matriculeExists(matricule, excludeId): boolean
+  +emailExists(email, excludeId): boolean
+  +getStatistics(): array
+  +getRecentRegistrations(limit): array
+  +aPayeTousLesFrais(etudiantId): boolean
+  +changerAnneeAcademiquePromotionFiliere(etudiantId, nouvelleAnneeId, nouvellePromotionId, nouvelleFiliereId): array
+  +getAnneesAcademiquesDisponibles(): array
+  +getFilieresDisponibles(faculteId): array
+  +getPromotionsDisponibles(filiereId): array
+  +getHistoriquePaiementsComplet(etudiantId): array
+  +aHistoriquePaiementsComplet(etudiantId): boolean
+}
+
+' Classe FraisPromotion
+class FraisPromotion {
+  -id: int
+  -promotion_id: int
+  -type_frais_id: int
+  -annee_academique_id: int
+  -montant: decimal
+  -nombre_tranches: int
+  -date_limite: date
+  -description: string
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getWithPaymentStatus(etudiantId, promotionId, anneeAcademiqueId): array
+  +calculateResteAPayer(etudiantId, fraisPromotionId): decimal
+}
+
+' Classe TypeFrais
+class TypeFrais {
+  -id: int
+  -nom: string
+  -code: string
+  -description: string
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getAll(): array
+  +getActive(): array
+}
+
+' Classe Paiement
+class Paiement {
+  -id: int
+  -etudiant_id: int
+  -frais_promotion_id: int
+  -montant: decimal
+  -numero_transaction: string
+  -agent_paiement: string
+  -fichier_bordereau: string
+  -fichier_original_name: string
+  -fichier_hash: string
+  -fichier_metadata: json
+  -statut: enum
+  -motif_rejet: string
+  -date_limite_justification: date
+  -valide_par_faculte: boolean
+  -faculte_validateur_id: int
+  -date_validation_faculte: datetime
+  -valide_par_comptabilite: boolean
+  -comptabilite_validateur_id: int
+  -date_validation_comptabilite: datetime
+  -numero_recu: string
+  -analyse_fraude: json
+  -notes: string
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +create(data): boolean
+  +findById(id): array
+  +getByEtudiant(etudiantId): array
+  +getHistoriqueComplet(etudiantId): array
+  +generateNumeroTransaction(): string
+  +generateNumeroRecu(): string
+  +validateFaculte(paiementId, faculteId): boolean
+  +validateComptabilite(paiementId, comptabiliteId): boolean
+  +reject(paiementId, motif): boolean
+  +archive(paiementId): boolean
+}
+
+' Classe AnneeAcademique
+class AnneeAcademique {
+  -id: int
+  -annee: string
+  -date_debut: date
+  -date_fin: date
+  -est_active: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getAll(): array
+  +getActive(): array
+  +findById(id): array
+}
+
+' Classe Faculte
+class Faculte {
+  -id: int
+  -nom: string
+  -sigle: string
+  -email: string
+  -telephone: string
+  -description: string
+  -est_valide: boolean
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getAll(): array
+  +getActive(): array
+  +findById(id): array
+}
+
+' Classe Filiere
+class Filiere {
+  -id: int
+  -faculte_id: int
+  -nom: string
+  -code: string
+  -description: string
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getByFaculte(faculteId): array
+  +findById(id): array
+}
+
+' Classe Promotion
+class Promotion {
+  -id: int
+  -filiere_id: int
+  -nom: string
+  -niveau: int
+  -description: string
+  -est_actif: boolean
+  -created_at: datetime
+  -updated_at: datetime
+  --
+  +getByFiliere(filiereId): array
+  +findById(id): array
+}
+
+' Classe HistoriqueEtudiant
+class HistoriqueEtudiant {
+  -id: int
+  -etudiant_id: int
+  -matricule: string
+  -type_changement: string
+  -ancienne_faculte_id: int
+  -ancienne_faculte_nom: string
+  -ancienne_filiere_id: int
+  -ancienne_filiere_nom: string
+  -ancienne_promotion_id: int
+  -ancienne_promotion_nom: string
+  -ancienne_annee_academique_id: int
+  -ancienne_annee_academique: string
+  -nouvelle_faculte_id: int
+  -nouvelle_faculte_nom: string
+  -nouvelle_filiere_id: int
+  -nouvelle_filiere_nom: string
+  -nouvelle_promotion_id: int
+  -nouvelle_promotion_nom: string
+  -nouvelle_annee_academique_id: int
+  -nouvelle_annee_academique: string
+  -motive_changement: string
+  -est_paye_tous_frais: boolean
+  -effectue_par: string
+  -commentaire: string
+  -created_at: datetime
+  --
+  +creerChangement(data): boolean
+  +getHistoriqueActif(etudiantId): array
+  +fermerInscription(historiqueId, motif): boolean
+  +getRapportTracabilite(etudiantId): array
+}
+
+' Relations
+Etudiant ||--o{ Paiement : soumet
+Etudiant }o--|| Faculte : appartient
+Etudiant }o--|| Filiere : étudie
+Etudiant }o--|| Promotion : en
+Etudiant }o--|| AnneeAcademique : année
+
+Etudiant ||--o{ HistoriqueEtudiant : a un historique
+HistoriqueEtudiant }o--|| Faculte : ancienne/nouvelle
+HistoriqueEtudiant }o--|| Filiere : ancienne/nouvelle
+HistoriqueEtudiant }o--|| Promotion : ancienne/nouvelle
+HistoriqueEtudiant }o--|| AnneeAcademique : ancienne/nouvelle
+
+Paiement }o--|| FraisPromotion : concerne
+Paiement }o--|| Faculte : validé par
+Paiement }o--|| Comptabilite : validé par
+
+FraisPromotion }o--|| Promotion : pour
+FraisPromotion }o--|| TypeFrais : type de
+FraisPromotion }o--|| AnneeAcademique : année
+
+Promotion }o--|| Filiere : appartient
+Filiere }o--|| Faculte : appartient
+
+' Classes utilitaires
+class Notification {
+  -id: int
+  -destinataire_type: enum
+  -destinataire_id: int
+  -titre: string
+  -message: string
+  -type: enum
+  -lien: string
+  -est_lu: boolean
+  -envoye_par_email: boolean
+  -created_at: datetime
+  --
+  +create(data): boolean
+  +getByDestinataire(type, id): array
+  +markAsRead(id): boolean
+  +sendEmail(notificationId): boolean
+}
+
+Etudiant ||--o{ Notification : reçoit
+
+@enduml

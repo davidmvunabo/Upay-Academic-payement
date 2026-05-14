@@ -1,0 +1,167 @@
+@startuml UPay_Sequence_Authentification
+!theme plain
+title "UPay - Diagramme de Séquence : Authentification Multi-Rôles"
+
+actor "Utilisateur" as U
+participant "Interface Web" as IW
+participant "Contrôleur\nAuth" as CA
+participant "Gestionnaire\nSession" as GS
+participant "Base de\nDonnées" as DB
+participant "Logger" as L
+
+U -> IW: Accéder page de connexion
+IW --> U: Afficher formulaire
+
+U -> IW: Saisir credentials (type, identifiant, mot de passe)
+IW -> CA: authenticate(type, identifiant, password)
+
+alt Type = Étudiant
+    CA -> DB: SELECT * FROM etudiants WHERE matricule = ?
+    DB --> CA: Données étudiant
+    
+    alt Étudiant existe
+        CA -> CA: Vérifier mot de passe (bcrypt)
+        
+        alt Mot de passe correct
+            alt Compte actif et non bloqué
+                CA -> GS: createSession(etudiantData, 'etudiant')
+                GS -> GS: Régénérer session ID
+                GS --> CA: Session créée
+                
+                CA -> DB: UPDATE etudiants SET derniere_connexion = NOW() WHERE id = ?
+                DB --> CA: Mise à jour confirmée
+                
+                CA -> L: Log succès authentification
+                L --> CA: Log enregistré
+                
+                CA --> IW: Redirection dashboard étudiant
+                IW --> U: Dashboard Étudiant
+            else Compte bloqué/désactivé
+                CA --> IW: Message erreur compte bloqué
+                IW --> U: Afficher erreur
+            endif
+        else Mot de passe incorrect
+            CA -> L: Log tentative échouée
+            L --> CA: Log enregistré
+            CA --> IW: Message erreur mot de passe
+            IW --> U: Afficher erreur
+        endif
+    else Étudiant inexistant
+        CA -> L: Log tentative échouée
+        L --> CA: Log enregistré
+        CA --> IW: Message erreur identifiant
+        IW --> U: Afficher erreur
+    endif
+
+else Type = Facultad
+    CA -> DB: SELECT * FROM facultes WHERE email = ?
+    DB --> CA: Données facultad
+    
+    alt Facultad existe et validée
+        CA -> CA: Vérifier mot de passe (bcrypt)
+        
+        alt Mot de passe correct
+            alt Compte actif
+                CA -> GS: createSession(facultadData, 'facultad')
+                GS -> GS: Stocker facultades ID et sigle
+                GS -> GS: Régénérer session ID
+                GS --> CA: Session créée
+                
+                CA -> L: Log succès authentification
+                L --> CA: Log enregistré
+                
+                CA --> IW: Redirection dashboard facultad
+                IW --> U: Dashboard Facultad
+            else Compte désactivé
+                CA --> IW: Message compte désactivé
+                IW --> U: Afficher erreur
+            endif
+        else Mot de passe incorrect
+            CA -> L: Log tentative échouée
+            L --> CA: Log enregistré
+            CA --> IW: Message erreur mot de passe
+            IW --> U: Afficher erreur
+        endif
+    else Facultad non validée/inexistante
+        CA -> L: Log tentative échouée
+        L --> CA: Log enregistré
+        CA --> IW: Message compte non validé ou inexistant
+        IW --> U: Afficher erreur
+    endif
+
+else Type = Comptabilité
+    CA -> DB: SELECT * FROM comptabilite WHERE email = ?
+    DB --> CA: Données comptabilité
+    
+    alt Comptabilité existe et validée
+        CA -> CA: Vérifier mot de passe (bcrypt)
+        
+        alt Mot de passe correct
+            alt Compte actif
+                CA -> GS: createSession(comptabiliteData, 'comptabilite')
+                GS -> GS: Régénérer session ID
+                GS --> CA: Session créée
+                
+                CA -> L: Log succès authentification
+                L --> CA: Log enregistré
+                
+                CA --> IW: Redirection dashboard comptabilité
+                IW --> U: Dashboard Comptabilité
+            else Compte désactivé
+                CA --> IW: Message compte désactivé
+                IW --> U: Afficher erreur
+            endif
+        else Mot de passe incorrect
+            CA -> L: Log tentative échouée
+            L --> CA: Log enregistré
+            CA --> IW: Message erreur mot de passe
+            IW --> U: Afficher erreur
+        endif
+    else Comptabilité non validée/inexistante
+        CA -> L: Log tentative échouée
+        L --> CA: Log enregistré
+        CA --> IW: Message compte non validé ou inexistant
+        IW --> U: Afficher erreur
+    endif
+
+else Type = Admin
+    CA -> DB: SELECT * FROM administrateurs WHERE username = ?
+    DB --> CA: Données admin
+    
+    alt Admin existe
+        CA -> CA: Vérifier mot de passe (bcrypt)
+        
+        alt Mot de passe correct
+            CA -> GS: createSession(adminData, 'admin')
+            GS -> GS: Régénérer session ID
+            GS --> CA: Session créée
+            
+            CA -> DB: UPDATE administrateurs SET derniere_connexion = NOW() WHERE id = ?
+            DB --> CA: Mise à jour confirmée
+            
+            CA -> L: Log succès authentification
+            L --> CA: Log enregistré
+            
+            CA --> IW: Redirection dashboard admin
+            IW --> U: Dashboard Admin
+        else Mot de passe incorrect
+            CA -> L: Log tentative échouée
+            L --> CA: Log enregistré
+            CA --> IW: Message erreur mot de passe
+            IW --> U: Afficher erreur
+        endif
+    else Admin inexistant
+        CA -> L: Log tentative échouée
+        L --> CA: Log enregistré
+        CA --> IW: Message erreur identifiant
+        IW --> U: Afficher erreur
+    endif
+
+else Type invalide
+    CA --> IW: Message type utilisateur invalide
+    IW --> U: Afficher erreur
+endif
+
+U -> IW: Nouvelle tentative ou abandonn
+
+@enduml

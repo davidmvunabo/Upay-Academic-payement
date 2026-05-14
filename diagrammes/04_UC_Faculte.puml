@@ -1,0 +1,113 @@
+@startuml UPay_UC_Faculte
+!theme plain
+title "UPay - Cas d'Usage Module Faculté"
+
+' Acteurs
+actor "Faculté" as F
+actor "Système" as S
+
+' Système
+rectangle "Système UPay" {
+  usecase "UC001: S'authentifier" as UC001
+  usecase "UC012: Gérer les filières" as UC012
+  usecase "UC013: Gérer les promotions" as UC013
+  usecase "UC014: Consulter étudiants" as UC014
+  usecase "UC015: Valider paiements étudiants" as UC015
+  usecase "UC016: Générer rapports" as UC016
+  usecase "UC017: Rechercher étudiants" as UC017
+  usecase "UC025: Rechercher paiements par étudiant" as UC025
+  usecase "UC037: Consulter notifications" as UC037
+  usecase "UC039: Historique actions" as UC039
+  usecase "UC006: Se déconnecter" as UC006
+}
+
+' Relations acteur-système
+F --> UC001 : <<include>>
+F --> UC012 : <<include>>
+F --> UC013 : <<include>>
+F --> UC014 : <<include>>
+F --> UC015 : <<include>>
+F --> UC016 : <<include>>
+F --> UC017 : <<include>>
+F --> UC025 : <<include>>
+F --> UC037 : <<include>>
+F --> UC006 : <<include>>
+
+' Extensions
+UC012 --> UC001 : <<extend>> : Si session expirée
+UC013 --> UC001 : <<extend>> : Si session expirée
+UC014 --> UC001 : <<extend>> : Si session expirée
+UC015 --> UC001 : <<extend>> : Si session expirée
+UC016 --> UC001 : <<extend>> : Si session expirée
+UC017 --> UC001 : <<extend>> : Si session expirée
+UC025 --> UC001 : <<extend>> : Si session expirée
+UC037 --> UC001 : <<extend>> : Si session expirée
+
+' Inclusions
+UC016 --> UC025 : <<include>> : Pour rapports détaillés
+UC015 --> UC017 : <<include>> : Pour valider le bon étudiant
+
+' Système (automatisation)
+S --> UC039 : <<extend>> : Log des actions
+S --> UC037 : <<extend>> : Notification nouveaux paiements
+
+' Cas d'usage étendus pour la gestion CRUD
+package "Gestion Filières" {
+  usecase "UC012a: Créer filière" as UC012a
+  usecase "UC012b: Modifier filière" as UC012b
+  usecase "UC012c: Supprimer filière" as UC012c
+  usecase "UC012d: Consulter filière" as UC012d
+}
+
+package "Gestion Promotions" {
+  usecase "UC013a: Créer promotion" as UC013a
+  usecase "UC013b: Modifier promotion" as UC013b
+  usecase "UC013c: Supprimer promotion" as UC013c
+  usecase "UC013d: Consulter promotion" as UC013d
+}
+
+' Relations d'extension pour le CRUD
+UC012 --> UC012a : <<extend>>
+UC012 --> UC012b : <<extend>>
+UC012 --> UC012c : <<extend>>
+UC012 --> UC012d : <<include>>
+
+UC013 --> UC013a : <<extend>>
+UC013 --> UC013b : <<extend>>
+UC013 --> UC013c : <<extend>>
+UC013 --> UC013d : <<include>>
+
+' Contraintes et notes
+note right of UC001
+  Préconditions:
+  - Compte faculté validé par l'admin
+  - Email et mot de passe valides
+end note
+
+note right of UC015
+  Préconditions:
+  - Paiement en attente de validation faculté
+  - Bordereau de paiement présent
+  Postconditions:
+  - Paiement validé ou rejeté
+  - Notification envoyée à l'étudiant
+  - Notification envoyée à la comptabilité
+end note
+
+note right of UC012
+  Préconditions:
+  - Données de filière valides
+  - Code filière unique dans la faculté
+  Postconditions:
+  - Nouvelle filière disponible pour inscription
+end note
+
+note right of UC013
+  Préconditions:
+  - Filière existante
+  - Données de promotion valides
+  Postconditions:
+  - Nouvelle promotion disponible
+end note
+
+@enduml

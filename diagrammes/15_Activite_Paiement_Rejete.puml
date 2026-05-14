@@ -1,0 +1,89 @@
+@startuml upay
+!theme plain
+
+start
+
+:Début du traitement des paiements rejetés;
+
+partition "Système" {
+  :Identifier paiements 'rejete';
+  :Notifier étudiant par email;
+  :Logger le rejet;
+}
+
+if (Type de paiement ?) then (Frais Académiques (ACAD))
+  partition "Comptable" {
+    :Consulter paiements rejetés;
+    :Voir détails;
+    :Vérifier motif de rejet;
+    
+    if (Justificatifs physiques ?) then (Oui)
+      :Vérifier justificatifs obligatoires;
+      if (Valides ?) then (Oui)
+        :Valider paiement;
+        :Ajouter commentaire;
+        :Générer reçu;
+        :Archiver;
+        :Notifier étudiant;
+        :Logger;
+      else (Non)
+        :Maintenir rejet;
+        :Communiquer motif;
+      endif
+    else (Non)
+      if (Révision ?) then (Oui)
+        :Modifier motif;
+        :Notifier étudiant;
+      else (Non)
+        :Rejet définitif;
+      endif
+    endif
+  }
+else (Autres types)
+  partition "agent facultaire " {
+    :Consulter paiements rejetés;
+    :Voir détails;
+    :Vérifier motif de rejet;
+    
+    if (Justificatifs ?) then (Oui)
+      :Examiner justificatifs;
+      if (Acceptables ?) then (Oui)
+        :Valider paiement;
+        :Ajouter commentaire;
+        :Notifier étudiant;
+        :Logger;
+      else (Non)
+        :Maintenir rejet;
+        :Communiquer motif;
+      endif
+    else (Non)
+      if (Révision ?) then (Oui)
+        :Modifier motif;
+        :Notifier étudiant;
+      else (Non)
+        :Rejet définitif;
+      endif
+    endif
+  }
+endif
+
+if (Paiement revalidé ?) then (Oui)
+  partition "Système" {
+    :Mettre à jour statut en 'valide';
+    :Archiver;
+    :Notifier succès;
+  }
+else (Non)
+  if (Rejet définitif ?) then (Oui)
+    partition "Système" {
+      :Archiver;
+      :Notifier final;
+    }
+  else
+    :Paiement en attente;
+  endif
+endif
+
+stop
+
+@enduml

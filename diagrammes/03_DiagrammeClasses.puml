@@ -1,0 +1,330 @@
+@startuml DiagrammeClasses
+title Système de Gestion des Paiements - UMLG
+
+package "Module Authentification" {
+  class User {
+    -id: int
+    -email: string
+    -password: string
+    -role: string
+    -created_at: datetime
+    -updated_at: datetime
+    +login()
+    +logout()
+    +authenticate()
+    +updateProfile()
+  }
+
+  class AuthController {
+    -userModel: User
+    +login()
+    +logout()
+    +register()
+    +showLoginForm()
+    +showRegisterForm()
+    +authenticate()
+  }
+}
+
+package "Module Étudiant" {
+  class Etudiant {
+    -id: int
+    -matricule: string
+    -nom: string
+    -prenom: string
+    -date_naissance: date
+    -telephone: string
+    -email: string
+    -filiere_id: int
+    -promotion_id: int
+    -adresse: string
+    -created_at: datetime
+    +effectuerPaiement()
+    +consulterFrais()
+    +telechargerRecu()
+    +consulterHistorique()
+    +modifierProfil()
+  }
+
+  class EtudiantController {
+    -etudiantModel: Etudiant
+    -paiementModel: Paiement
+    +dashboard()
+    +nouveauPaiement()
+    +effectuerPaiement()
+    +historiquePaiements()
+    +consulterFrais()
+    +telechargerRecu()
+    +changerInformations()
+  }
+
+  class HistoriqueEtudiant {
+    -id: int
+    -etudiant_id: int
+    -action: string
+    -details: string
+    -date: datetime
+    +enregistrerAction()
+  }
+}
+
+package "Module Faculté" {
+  class Faculte {
+    -id: int
+    -nom: string
+    -sigle: string
+    -dean: string
+    -email: string
+    -telephone: string
+    -adresse: string
+    -created_at: datetime
+    +consulterEtudiants()
+    +genererRapports()
+    +rechercherEtudiant()
+    +gererPromotions()
+    +consulterFrais()
+  }
+
+  class FaculteController {
+    -faculteModel: Faculte
+    -etudiantModel: Etudiant
+    +dashboard()
+    +voirEtudiants()
+    +voirPromotions()
+    +voirFrais()
+    +voirPaiements()
+    +genererRapports()
+    +rechercherEtudiant()
+    +voirPaiement()
+  }
+
+  class Filiere {
+    -id: int
+    -nom: string
+    -code: string
+    -faculte_id: int
+    -duree_annees: int
+    -description: string
+    +getEtudiants()
+    +calculerFrais()
+  }
+
+  class Promotion {
+    -id: int
+    -nom: string
+    -annee_academique: string
+    -filiere_id: int
+    -effectif: int
+    -date_debut: date
+    -date_fin: date
+    +getEtudiants()
+    +calculerFraisTotal()
+  }
+
+  class FraisPromotion {
+    -id: int
+    -filiere_id: int
+    -promotion_id: int
+    -montant: float
+    -type_frais: string
+    -description: string
+    -date_creation: datetime
+    +calculerMontant()
+    +genererRecap()
+  }
+}
+
+package "Module Comptabilité" {
+  class Comptabilite {
+    -id: int
+    -nom: string
+    -prenom: string
+    -poste: string
+    -email: string
+    -telephone: string
+    -created_at: datetime
+    +traiterPaiement()
+    +genererRapports()
+    +rechercherPaiement()
+    +consulterStatistiques()
+    +validerPaiement()
+  }
+
+  class ComptabiliteController {
+    -comptabiliteModel: Comptabilite
+    -paiementModel: Paiement
+    +dashboard()
+    +voirPaiements()
+    +traiterPaiement()
+    +validerPaiement()
+    +genererRapports()
+    +rechercherPaiement()
+    +consulterStatistiques()
+    +vueGlobale()
+  }
+
+  class Paiement {
+    -id: int
+    -etudiant_id: int
+    -montant: float
+    -date_paiement: datetime
+    -methode_paiement: string
+    -statut: string
+    -bordereau: string
+    -recu_url: string
+    -numero_recu: string
+    -validated_by: int
+    -validated_at: datetime
+    +effectuerPaiement()
+    +validerPaiement()
+    +genererRecu()
+    +annulerPaiement()
+  }
+}
+
+package "Module Admin" {
+  class Admin {
+    -id: int
+    -nom: string
+    -prenom: string
+    -email: string
+    -telephone: string
+    -niveau_acces: string
+    -created_at: datetime
+    +gererComptes()
+    +configurerSysteme()
+    +genererStatistiques()
+    +gererAnneesAcademiques()
+  }
+
+  class AdminController {
+    -adminModel: Admin
+    -anneeModel: AnneeAcademique
+    +dashboard()
+    +voirEtudiants()
+    +voirComptes()
+    +gererAnneesAcademiques()
+    +genererStatistiques()
+  }
+
+  class AnneeAcademique {
+    -id: int
+    -nom: string
+    -date_debut: date
+    -date_fin: date
+    -statut: string
+    -created_at: datetime
+    +activer()
+    +desactiver()
+    +estActive()
+  }
+}
+
+package "Module Commun" {
+  class Notification {
+    -id: int
+    -user_id: int
+    -type: string
+    -message: string
+    -lu: boolean
+    -created_at: datetime
+    +envoyer()
+    +marquerLu()
+    +consulter()
+  }
+
+  class NotificationController {
+    -notificationModel: Notification
+    +index()
+    +marquerLu()
+    +envoyerNotification()
+  }
+
+  class Controller {
+    +render()
+    +redirect()
+    +loadModel()
+  }
+
+  class Model {
+    +find()
+    +save()
+    +delete()
+    +query()
+  }
+}
+
+package "Utilitaires" {
+  class PDFGenerator {
+    +genererRecu()
+    +genererRapport()
+    +genererBordereau()
+  }
+
+  class ExcelGenerator {
+    +genererListeEtudiants()
+    +genererRapportFinancier()
+    +exporterStatistiques()
+  }
+
+  class FraudDetector {
+    -montant_seuil: float
+    +detecterFraude()
+    +analyserPattern()
+    +alerterSuspicion()
+  }
+}
+
+' Relations d'héritage
+User <|-- Etudiant
+User <|-- Faculte
+User <|-- Comptabilite
+User <|-- Admin
+
+Controller <|-- EtudiantController
+Controller <|-- FaculteController
+Controller <|-- ComptabiliteController
+Controller <|-- AdminController
+Controller <|-- AuthController
+Controller <|-- NotificationController
+
+Model <|-- Etudiant
+Model <|-- Paiement
+Model <|-- Faculte
+Model <|-- Comptabilite
+Model <|-- Admin
+Model <|-- Notification
+Model <|-- AnneeAcademique
+Model <|-- HistoriqueEtudiant
+Model <|-- Filiere
+Model <|-- Promotion
+Model <|-- FraisPromotion
+
+' Relations d'association
+EtudiantController --> Etudiant
+EtudiantController --> Paiement
+
+FaculteController --> Faculte
+FaculteController --> Etudiant
+FaculteController --> Filiere
+FaculteController --> Promotion
+FaculteController --> FraisPromotion
+
+ComptabiliteController --> Comptabilite
+ComptabiliteController --> Paiement
+
+AdminController --> Admin
+AdminController --> AnneeAcademique
+
+AuthController --> User
+
+Etudiant --> Paiement : "effectue"
+Etudiant --> Filiere : "appartient"
+Etudiant --> Promotion : "appartient"
+
+Faculte --> Filiere : "contient"
+Filiere --> Promotion : "contient"
+
+Comptabilite --> Paiement : "traite"
+
+@enduml

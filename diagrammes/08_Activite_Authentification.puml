@@ -1,0 +1,156 @@
+@startuml UPay_Activite_Authentification
+!theme plain
+title "UPay - Diagramme d'Activité : Processus d'Authentification"
+
+start
+
+:Utilisateur accède à la page de connexion;
+
+:Choisir type d'utilisateur;
+
+if (Type = Étudiant ?) then (Oui)
+  partition "Authentification Étudiant" {
+    :Saisir matricule;
+    :Saisir mot de passe;
+    :Cliquer sur "Se connecter";
+    
+    :Vérifier matricule existe;
+    if (Matricule valide ?) then (Oui)
+      :Récupérer données étudiant;
+      :Vérifier mot de passe (bcrypt);
+      if (Mot de passe correct ?) then (Oui)
+        if (Compte actif ?) then (Oui)
+          if (Compte non bloqué ?) then (Oui)
+            :Créer session utilisateur;
+            :Régénérer ID de session;
+            :Mettre à jour dernière connexion;
+            :Logger succès authentification;
+          else (Non)
+            :Afficher message compte bloqué;
+          endif
+        else (Non)
+          :Afficher message compte désactivé;
+        endif
+      else (Non)
+        :Afficher message mot de passe incorrect;
+        :Logger tentative échouée;
+      endif
+    else (Non)
+      :Afficher message matricule inexistant;
+      :Logger tentative échouée;
+    endif
+  }
+else if (Type = Facultad ?) then (Oui)
+  partition "Authentification Facultad" {
+    :Saisir email;
+    :Saisir mot de passe;
+    :Cliquer sur "Se connecter";
+    
+    :Vérifier email existe;
+    if (Email valide ?) then (Oui)
+      :Récupérer données facultad;
+      :Vérifier mot de passe (bcrypt);
+      if (Mot de passe correct ?) then (Oui)
+        if (Compte validé par admin ?) then (Oui)
+          if (Compte actif ?) then (Oui)
+            :Créer session utilisateur;
+            :Stocker ID et sigle facultad;
+            :Régénérer ID de session;
+            :Logger succès authentification;
+          else (Non)
+            :Afficher message compte désactivé;
+          endif
+        else (Non)
+          :Afficher message compte non validé;
+        endif
+      else (Non)
+        :Afficher message mot de passe incorrect;
+        :Logger tentative échouée;
+      endif
+    else (Non)
+      :Afficher message email inexistant;
+      :Logger tentative échouée;
+    endif
+  }
+else if (Type = Comptabilité ?) then (Oui)
+  partition "Authentification Comptabilité" {
+    :Saisir email;
+    :Saisir mot de passe;
+    :Cliquer sur "Se connecter";
+    
+    :Vérifier email existe;
+    if (Email valide ?) then (Oui)
+      :Récupérer données comptabilité;
+      :Vérifier mot de passe (bcrypt);
+      if (Mot de passe correct ?) then (Oui)
+        if (Compte validé par admin ?) then (Oui)
+          if (Compte actif ?) then (Oui)
+            :Créer session utilisateur;
+            :Régénérer ID de session;
+            :Logger succès authentification;
+          else (Non)
+            :Afficher message compte désactivé;
+          endif
+        else (Non)
+          :Afficher message compte non validé;
+        endif
+      else (Non)
+        :Afficher message mot de passe incorrect;
+        :Logger tentative échouée;
+      endif
+    else (Non)
+      :Afficher message email inexistant;
+      :Logger tentative échouée;
+    endif
+  }
+else if (Type = Admin ?) then (Oui)
+  partition "Authentification Admin" {
+    :Saisir username;
+    :Saisir mot de passe;
+    :Cliquer sur "Se connecter";
+    
+    :Vérifier username existe;
+    if (Username valide ?) then (Oui)
+      :Récupérer données admin;
+      :Vérifier mot de passe (bcrypt);
+      if (Mot de passe correct ?) then (Oui)
+        :Créer session administrateur;
+        :Régénérer ID de session;
+        :Mettre à jour dernière connexion;
+        :Logger succès authentification;
+      else (Non)
+        :Afficher message mot de passe incorrect;
+        :Logger tentative échouée;
+      endif
+    else (Non)
+      :Afficher message username inexistant;
+      :Logger tentative échouée;
+    endif
+  }
+else (Non)
+  :Afficher message type d'utilisateur invalide;
+endif
+
+if (Authentification réussie ?) then (Oui)
+  :Rediriger vers dashboard approprié;
+  
+  if (Type = Étudiant ?) then (Oui)
+    :Dashboard Étudiant;
+  else if (Type = Facultad ?) then (Oui)
+    :Dashboard Facultad;
+  else if (Type = Comptabilité ?) then (Oui)
+    :Dashboard Comptabilité;
+  else if (Type = Admin ?) then (Oui)
+    :Dashboard Admin;
+  endif
+  
+  :Afficher page d'accueil;
+else (Non)
+  :Retourner page de connexion;
+  :Afficher message d'erreur;
+  :Proposer nouvelle tentative;
+endif
+
+stop
+
+@enduml

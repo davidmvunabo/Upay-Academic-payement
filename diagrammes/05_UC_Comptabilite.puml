@@ -1,0 +1,132 @@
+@startuml UPay_UC_Comptabilite
+!theme plain
+title "UPay - Cas d'Usage Module Comptabilité"
+
+' Acteurs
+actor "Comptabilité" as C
+actor "Système" as S
+
+' Système
+rectangle "Système UPay" {
+  usecase "UC001: S'authentifier" as UC001
+  usecase "UC020: Valider paiements" as UC020
+  usecase "UC021: Valider paiements par comptabilité" as UC021
+  usecase "UC022: Générer reçus" as UC022
+  usecase "UC023: Rejeter paiement" as UC023
+  usecase "UC024: Consultation globale paiements" as UC024
+  usecase "UC025: Rechercher paiements par étudiant" as UC025
+  usecase "UC026: Générer rapports par période" as UC026
+  usecase "UC027: Générer rapports mensuels" as UC027
+  usecase "UC028: Générer rapports annuels" as UC028
+  usecase "UC029: Consulter statistiques globales" as UC029
+  usecase "UC037: Consulter notifications" as UC037
+  usecase "UC039: Historique actions" as UC039
+  usecase "UC006: Se déconnecter" as UC006
+}
+
+' Relations acteur-système
+C --> UC001 : <<include>>
+C --> UC020 : <<include>>
+C --> UC022 : <<include>>
+C --> UC023 : <<include>>
+C --> UC024 : <<include>>
+C --> UC025 : <<include>>
+C --> UC026 : <<include>>
+C --> UC027 : <<include>>
+C --> UC028 : <<include>>
+C --> UC029 : <<include>>
+C --> UC037 : <<include>>
+C --> UC006 : <<include>>
+
+' Relations entre cas d'usage
+UC020 --> UC021 : <<extend>> : Validation finale
+UC020 --> UC023 : <<extend>> : Rejet
+UC021 --> UC022 : <<include>> : Génération de reçu
+
+' Extensions
+UC020 --> UC001 : <<extend>> : Si session expirée
+UC022 --> UC001 : <<extend>> : Si session expirée
+UC023 --> UC001 : <<extend>> : Si session expirée
+UC024 --> UC001 : <<extend>> : Si session expirée
+UC025 --> UC001 : <<extend>> : Si session expirée
+UC026 --> UC001 : <<extend>> : Si session expirée
+UC027 --> UC001 : <<extend>> : Si session expirée
+UC028 --> UC001 : <<extend>> : Si session expirée
+UC029 --> UC001 : <<extend>> : Si session expirée
+UC037 --> UC001 : <<extend>> : Si session expirée
+
+' Inclusions
+UC024 --> UC025 : <<include>> : Pour détails
+UC026 --> UC025 : <<include>> : Pour filtrage
+UC027 --> UC025 : <<include>> : Pour filtrage
+UC028 --> UC025 : <<include>> : Pour filtrage
+
+' Système (automatisation)
+S --> UC039 : <<extend>> : Log des actions
+S --> UC037 : <<extend>> : Notification nouveaux paiements
+S --> UC022 : <<extend>> : Génération automatique
+
+' Cas d'usage étendus pour les rapports
+package "Rapports Détaillés" {
+  usecase "UC026a: Rapport par facultad" as UC026a
+  usecase "UC026b: Rapport par type frais" as UC026b
+  usecase "UC026c: Rapport par étudiant" as UC026c
+  usecase "UC027a: Statistiques mensuelles" as UC027a
+  usecase "UC028a: Statistiques annuelles" as UC028a
+}
+
+UC026 --> UC026a : <<extend>>
+UC026 --> UC026b : <<extend>>
+UC026 --> UC026c : <<extend>>
+UC027 --> UC027a : <<extend>>
+UC028 --> UC028a : <<extend>>
+
+' Contraintes et notes
+note right of UC001
+  Préconditions:
+  - Compte comptabilité validé par l'admin
+  - Email et mot de passe valides
+end note
+
+note right of UC021
+  Préconditions:
+  - Paiement validé par la facultad
+  - Paiement en attente de validation comptabilité
+  Postconditions:
+  - Paiement définitivement validé
+  - Reçu généré
+  - Notification envoyée à l'étudiant
+  - Paiement archivé
+end note
+
+note right of UC023
+  Préconditions:
+  - Paiement en attente ou validé par facultad
+  - Justification de rejet fournie
+  Postconditions:
+  - Paiement rejeté
+  - Notification envoyée à l'étudiant
+  - Date limite de justification définie
+end note
+
+note right of UC022
+  Préconditions:
+  - Paiement validé définitivement
+  - Numéro de reçu unique généré
+  Postconditions:
+  - Reçu PDF généré
+  - Reçu envoyé par email à l'étudiant
+  - Référence archivée
+end note
+
+note right of UC026
+  Préconditions:
+  - Période définie (date début, date fin)
+  - Filtres optionnels (facultad, type frais)
+  Postconditions:
+  - Rapport Excel/PDF généré
+  - Statistiques calculées
+  - Données exportables
+end note
+
+@enduml

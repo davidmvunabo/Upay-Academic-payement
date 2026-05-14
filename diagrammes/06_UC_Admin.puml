@@ -1,0 +1,179 @@
+@startuml UPay_UC_Admin
+!theme plain
+title "UPay - Cas d'Usage Module Administration"
+
+' Acteurs
+actor "Administrateur" as A
+actor "Système" as S
+
+' Système
+rectangle "Système UPay" {
+  usecase "UC001: S'authentifier" as UC001
+  usecase "UC030: Gérer années académiques" as UC030
+  usecase "UC031: Valider comptes facultés" as UC031
+  usecase "UC032: Valider comptes comptabilité" as UC032
+  usecase "UC033: Bloquer/débloquer étudiants" as UC033
+  usecase "UC034: Configuration système" as UC034
+  usecase "UC035: Consulter statistiques globales" as UC035
+  usecase "UC036: Gérer types de frais" as UC036
+  usecase "UC037: Consulter notifications" as UC037
+  usecase "UC038: Marquer notifications lues" as UC038
+  usecase "UC039: Consulter historique actions" as UC039
+  usecase "UC040: Gérer système d'audit" as UC040
+  usecase "UC041: Gérer archivage" as UC041
+  usecase "UC006: Se déconnecter" as UC006
+}
+
+' Relations acteur-système
+A --> UC001 : <<include>>
+A --> UC030 : <<include>>
+A --> UC031 : <<include>>
+A --> UC032 : <<include>>
+A --> UC033 : <<include>>
+A --> UC034 : <<include>>
+A --> UC035 : <<include>>
+A --> UC036 : <<include>>
+A --> UC037 : <<include>>
+A --> UC038 : <<include>>
+A --> UC039 : <<include>>
+A --> UC040 : <<include>>
+A --> UC041 : <<include>>
+A --> UC006 : <<include>>
+
+' Extensions
+UC030 --> UC001 : <<extend>> : Si session expirée
+UC031 --> UC001 : <<extend>> : Si session expirée
+UC032 --> UC001 : <<extend>> : Si session expirée
+UC033 --> UC001 : <<extend>> : Si session expirée
+UC034 --> UC001 : <<extend>> : Si session expirée
+UC035 --> UC001 : <<extend>> : Si session expirée
+UC036 --> UC001 : <<extend>> : Si session expirée
+UC037 --> UC001 : <<extend>> : Si session expirée
+UC038 --> UC001 : <<extend>> : Si session expirée
+UC039 --> UC001 : <<extend>> : Si session expirée
+UC040 --> UC001 : <<extend>> : Si session expirée
+UC041 --> UC001 : <<extend>> : Si session expirée
+
+' Inclusions
+UC031 --> UC039 : <<include>> : Log des validations
+UC032 --> UC039 : <<include>> : Log des validations
+UC033 --> UC039 : <<include>> : Log des blocages
+UC036 --> UC039 : <<include>> : Log des modifications
+
+' Système (automatisation)
+S --> UC040 : <<extend>> : Audit automatique
+S --> UC041 : <<extend>> : Archivage automatique
+S --> UC037 : <<extend>> : Notifications système
+S --> UC038 : <<extend>> : Marquage automatique
+
+' Cas d'usage étendus pour la gestion
+package "Gestion Années Académiques" {
+  usecase "UC030a: Créer année académique" as UC030a
+  usecase "UC030b: Modifier année académique" as UC030b
+  usecase "UC030c: Activer/désactiver année" as UC030c
+  usecase "UC030d: Consulter année académique" as UC030d
+}
+
+package "Validation Comptes" {
+  usecase "UC031a: Approuver cuenta facultad" as UC031a
+  usecase "UC031b: Rejeter cuenta facultad" as UC031b
+  usecase "UC032a: Approuver cuenta comptabilité" as UC032a
+  usecase "UC032b: Rejeter cuenta comptabilité" as UC032b
+}
+
+package "Gestion Utilisateurs" {
+  usecase "UC033a: Bloquer étudiant" as UC033a
+  usecase "UC033b: Débloquer étudiant" as UC033b
+  usecase "UC033c: Consulter étudiant" as UC033c
+  usecase "UC036a: Ajouter type frais" as UC036a
+  usecase "UC036b: Modifier type frais" as UC036b
+  usecase "UC036c: Supprimer type frais" as UC036c
+}
+
+package "Configuration Système" {
+  usecase "UC034a: Configurer email" as UC034a
+  usecase "UC034b: Configurer sécurité" as UC034b
+  usecase "UC034c: Configurer backup" as UC034c
+  usecase "UC034d: Configurer logs" as UC034d
+}
+
+' Relations d'extension pour le CRUD
+UC030 --> UC030a : <<extend>>
+UC030 --> UC030b : <<extend>>
+UC030 --> UC030c : <<extend>>
+UC030 --> UC030d : <<include>>
+
+UC031 --> UC031a : <<extend>>
+UC031 --> UC031b : <<extend>>
+
+UC032 --> UC032a : <<extend>>
+UC032 --> UC032b : <<extend>>
+
+UC033 --> UC033a : <<extend>>
+UC033 --> UC033b : <<extend>>
+UC033 --> UC033c : <<include>>
+
+UC036 --> UC036a : <<extend>>
+UC036 --> UC036b : <<extend>>
+UC036 --> UC036c : <<extend>>
+
+UC034 --> UC034a : <<extend>>
+UC034 --> UC034b : <<extend>>
+UC034 --> UC034c : <<extend>>
+UC034 --> UC034d : <<extend>>
+
+' Contraintes et notes
+note right of UC001
+  Préconditions:
+  - Compte administrateur valide
+  - Username et mot de passe corrects
+end note
+
+note right of UC031
+  Préconditions:
+  - Demande de cuenta facultad en attente
+  - Informations de la facultad vérifiées
+  Postconditions:
+  - Cuenta facultad activée ou rejetée
+  - Notification envoyée à la facultad
+end note
+
+note right of UC032
+  Préconditions:
+  - Demande de cuenta comptabilité en attente
+  - Informations de la comptabilité vérifiées
+  Postconditions:
+  - Cuenta comptabilité activée ou rejetée
+  - Notification envoyée à la comptabilité
+end note
+
+note right of UC033
+  Préconditions:
+  - Étudiant existant dans le système
+  - Justification de blocage fournie
+  Postconditions:
+  - Étudiant bloqué/débloqué
+  - Notification envoyée à l'étudiant
+  - Accès au système restreint/restauré
+end note
+
+note right of UC030
+  Préconditions:
+  - Année académique non existante
+  - Dates valides et cohérentes
+  Postconditions:
+  - Nouvelle année académique créée
+  - Frais promotionnels à définir
+  - Étudiants peuvent s'inscrire
+end note
+
+note right of UC040
+  Préconditions:
+  - Configuration d'audit définie
+  Postconditions:
+  - Tous les événements tracer
+  - Rapports d'audit générés
+  - Intégrité des données assurée
+end note
+
+@enduml

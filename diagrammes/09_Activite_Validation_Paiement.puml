@@ -1,0 +1,115 @@
+@startuml UPay_Activite_Validation_Paiement
+!theme plain
+title "UPay - Diagramme d'Activité : Processus de Validation de Paiement"
+
+start
+
+:Comptabilité accède à la liste des paiements;
+
+partition "Sélection Paiement" {
+  :Consulter paiements en attente;
+  :Sélectionner paiement à traiter;
+  :Afficher détails complets;
+  
+  if (Paiement déjà validé ?) then (Oui)
+    :Afficher message déjà traité;
+    stop
+  endif
+}
+
+partition "Vérification Facultad" {
+  if (Validé par facultad ?) then (Non)
+    :Paiement en attente validation facultad;
+    stop
+  endif
+  
+  :Afficher informations de validation facultad;
+  :Vérifier date et heure validation;
+}
+
+partition "Vérification Bordereau" {
+  :Télécharger et examiner bordereau;
+  :Vérifier lisibilité du document;
+  
+  if (Bordereau illisible ?) then (Oui)
+    :Rejeter paiement - document illisible;
+    :goto Rejet
+  endif
+}
+
+partition "Vérification Montant" {
+  :Comparer montant du bordereau avec frais;
+  :Vérifier correspond avec type de frais;
+  
+  if (Montant incorrect ?) then (Oui)
+    :Rejeter paiement - montant incorrect;
+    :goto Rejet
+  endif
+}
+
+partition "Détection Fraude" {
+  :Exécuter analyse automatique de fraude;
+  :Vérifier historique de l'étudiant;
+  :Scanner pour anomalies;
+  
+  if (Fraude détectée ?) then (Oui)
+    :Rejeter paiement - fraude détectée;
+    :Déclencher investigation;
+    :Notifier administrateur;
+    :goto Rejet
+  endif
+}
+
+partition "Validation Finale" {
+  :Vérifier tous les critères;
+  :Ajouter commentaires optionnels;
+  :Confirmer validation;
+}
+
+partition "Génération Reçu" {
+  :Générer numéro de reçu unique;
+  :Créer reçu PDF;
+  :Joindre détails transaction;
+}
+
+partition "Notifications" {
+  :Notifier étudiant paiement validé;
+  :Notifier facultad validation complétée;
+  :Envoyer reçu par email;
+}
+
+partition "Archivage" {
+  :Marquer paiement comme archivé;
+  :Déplacer vers table archives;
+  :Conserver bordereau sécurisé;
+  :Mettre à jour statistiques;
+}
+
+goto Fin
+
+partition "Rejet" {
+  :Spécifier motif de rejet;
+  :Définir date limite justification (optionnel);
+  :Mettre à jour statut paiement;
+  
+  :Notifier étudiant rejet + motif;
+  :Notifier facultad rejet;
+}
+
+partition "Système" {
+  :Logger action (validation ou rejet);
+  :Enregistrer horodatage;
+  :Mettre à jour historique;
+}
+
+stop
+
+partition "Fin" {
+  :Paiement définitivement traité;
+  :Statut mis à jour;
+  :Processus terminé;
+}
+
+stop
+
+@enduml

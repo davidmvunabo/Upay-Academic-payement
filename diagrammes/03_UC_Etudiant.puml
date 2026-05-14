@@ -1,0 +1,75 @@
+@startuml UPay_UC_Etudiant
+!theme plain
+title "UPay - Cas d'Usage Module Étudiant"
+
+' Acteurs
+actor "Étudiant" as E
+actor "Système" as S
+
+' Système
+rectangle "Système UPay" {
+  usecase "UC001: S'authentifier" as UC001
+  usecase "UC007: Consulter son profil" as UC007
+  usecase "UC008: Modifier informations personnelles" as UC008
+  usecase "UC009: Changer année académique/promotion/filière" as UC009
+  usecase "UC010: Consulter historique paiements" as UC010
+  usecase "UC011: Consulter frais dus" as UC011
+  usecase "UC018: Soumettre un paiement" as UC018
+  usecase "UC019: Uploader bordereau" as UC019
+  usecase "UC037: Consulter notifications" as UC037
+  usecase "UC006: Se déconnecter" as UC006
+}
+
+' Relations acteur-système
+E --> UC001 : <<include>>
+E --> UC007 : <<include>>
+E --> UC008 : <<include>>
+E --> UC009 : <<include>>
+E --> UC010 : <<include>>
+E --> UC011 : <<include>>
+E --> UC018 : <<include>>
+E --> UC037 : <<include>>
+E --> UC006 : <<include>>
+
+' Inclusions
+UC018 --> UC019 : <<include>>
+
+' Extensions
+UC008 --> UC001 : <<extend>> : Si session expirée
+UC007 --> UC001 : <<extend>> : Si session expirée
+UC009 --> UC001 : <<extend>> : Si session expirée
+UC010 --> UC001 : <<extend>> : Si session expirée
+UC011 --> UC001 : <<extend>> : Si session expirée
+UC018 --> UC001 : <<extend>> : Si session expirée
+UC037 --> UC001 : <<extend>> : Si session expirée
+
+' Système (automatisation)
+S --> UC039 : <<extend>> : Log des actions
+S --> UC037 : <<extend>> : Notification automatique
+
+' Contraintes et notes
+note right of UC001
+  Préconditions:
+  - Compte étudiant actif
+  - Matricule et mot de passe valides
+end note
+
+note right of UC009
+  Préconditions:
+  - Tous les frais payés
+  - Nouvelle filière/promotion disponible
+  Postconditions:
+  - Historique créé
+  - Nouvelles informations enregistrées
+end note
+
+note right of UC018
+  Préconditions:
+  - Frais dus existants
+  - Bordereau valide
+  Postconditions:
+  - Paiement en attente de validation
+  - Notification envoyée à la faculté
+end note
+
+@enduml

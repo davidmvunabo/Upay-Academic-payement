@@ -1,0 +1,177 @@
+@startuml UPay_EA_Diagram
+!theme plain
+title "UPay - Enterprise Architecture Diagram"
+
+' ==============================================================================
+' LAYERS
+' ==============================================================================
+
+package "Presentation Layer" as PL {
+  [Web Interface] as UI
+  [Mobile Interface] as MobileUI
+  [Admin Dashboard] as AdminUI
+  [Student Portal] as StudentUI
+  [Faculty Portal] as FacultyUI
+  [Accounting Portal] as AccountingUI
+}
+
+package "Application Layer" as AL {
+  [Authentication Service] as Auth
+  [Payment Service] as Payment
+  [Notification Service] as Notification
+  [Reporting Service] as Report
+  [File Management Service] as FileMgmt
+  [Validation Service] as Validation
+  [Fraud Detection Service] as Fraud
+}
+
+package "Business Logic Layer" as BLL {
+  [Student Manager] as StudentMgr
+  [Faculty Manager] as FacultyMgr
+  [Payment Manager] as PaymentMgr
+  [Academic Manager] as AcademicMgr
+  [User Management] as UserMgr
+  [Audit Manager] as AuditMgr
+}
+
+package "Data Access Layer" as DAL {
+  [Student DAO] as StudentDAO
+  [Faculty DAO] as FacultyDAO
+  [Payment DAO] as PaymentDAO
+  [Academic DAO] as AcademicDAO
+  [User DAO] as UserDAO
+  [Audit DAO] as AuditDAO
+}
+
+package "Data Layer" as DL {
+  database "UPay Database" as DB {
+    table [Students]
+    table [Faculties]
+    table [Payments]
+    table [Academic Years]
+    table [Users]
+    table [Audit Logs]
+    table [Notifications]
+    table [Files Archive]
+  }
+}
+
+package "External Systems" as ES {
+  [Email System] as Email
+  [File Storage] as Storage
+  [Backup System] as Backup
+  [External APIs] as APIs
+}
+
+' ==============================================================================
+' ACTORS
+' ==============================================================================
+
+actor Student as S
+actor Faculty as F
+actor Accounting as A
+actor Administrator as Admin
+actor System as Sys
+
+' ==============================================================================
+' RELATIONS - USER INTERACTIONS
+' ==============================================================================
+
+S --> UI : Accesses
+F --> UI : Accesses
+A --> UI : Accesses
+Admin --> UI : Accesses
+
+' ==============================================================================
+' RELATIONS - LAYER CONNECTIONS
+' ==============================================================================
+
+UI --> Auth : Uses
+UI --> Payment : Uses
+UI --> Notification : Uses
+UI --> Report : Uses
+
+Auth --> StudentMgr : Manages
+Auth --> UserMgr : Manages
+
+Payment --> PaymentMgr : Processes
+Payment --> Validation : Validates
+Payment --> Fraud : Detects
+
+Notification --> Notification : Sends
+Report --> Report : Generates
+FileMgmt --> FileMgmt : Manages
+
+StudentMgr --> StudentDAO : Accesses
+FacultyMgr --> FacultyDAO : Accesses
+PaymentMgr --> PaymentDAO : Accesses
+AcademicMgr --> AcademicDAO : Accesses
+UserMgr --> UserDAO : Accesses
+AuditMgr --> AuditDAO : Accesses
+
+StudentDAO --> DB : Queries
+FacultyDAO --> DB : Queries
+PaymentDAO --> DB : Queries
+AcademicDAO --> DB : Queries
+UserDAO --> DB : Queries
+AuditDAO --> DB : Queries
+
+' ==============================================================================
+' EXTERNAL INTERACTIONS
+' ==============================================================================
+
+Notification --> Email : Sends emails
+FileMgmt --> Storage : Stores files
+AuditMgr --> Backup : Creates backups
+Payment --> APIs : Integrates
+
+' ==============================================================================
+' SYSTEM AUTOMATION
+' ==============================================================================
+
+Sys --> Notification : Triggers
+Sys --> AuditMgr : Logs
+Sys --> Fraud : Runs
+Sys --> Backup : Schedules
+
+' ==============================================================================
+' SECURITY LAYER
+' ==============================================================================
+
+package "Security Layer" as Security {
+  [Access Control] as Access
+  [Data Encryption] as Encrypt
+  [Input Validation] as Validate
+  [Session Management] as Session
+}
+
+Auth --> Access : Controls
+Payment --> Encrypt : Encrypts
+UI --> Validate : Validates
+Auth --> Session : Manages
+
+' ==============================================================================
+' STYLES
+' ==============================================================================
+
+' Actors
+actor S #LightBlue
+actor F #LightGreen
+actor A #LightYellow
+actor Admin #LightPink
+actor Sys #LightGray
+
+' Layers
+package PL #LightBlue/White
+package AL #LightGreen/White
+package BLL #LightYellow/White
+package DAL #LightPink/White
+package DL #LightGray/White
+package ES #LightCyan/White
+package Security #LightSalmon/White
+
+' Important components
+DB #Yellow/Black
+UI #Blue/White
+
+@enduml

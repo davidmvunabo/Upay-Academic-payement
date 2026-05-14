@@ -1,0 +1,94 @@
+@startuml UPay_Sequence_Paiement_Complet
+!theme plain
+title "UPay - Diagramme de Séquence : Paiement Complet avec Validation"
+
+participant "Étudiant" as E
+participant "Contrôleur\nPaiement" as CP
+participant "Modèle\nPaiement" as MP
+participant "Base de\nDonnées" as DB
+participant "Système\nNotification" as SN
+participant "Faculté" as F
+participant "Comptabilité" as C
+
+== Phase 1: Soumission du Paiement ==
+
+E -> CP: Se connecter et accéder aux frais
+CP -> MP: getFraisDus(etudiantId)
+MP -> DB: SELECT frais WHERE...
+DB --> MP: Liste des frais
+MP --> CP: Données frais
+CP --> E: Afficher frais dus
+
+E -> CP: Soumettre paiement(paiementData)
+CP -> MP: validatePaiementData(data)
+MP --> CP: Validation OK
+
+CP -> MP: createPaiement(etudiantId, fraisId, data)
+MP -> DB: INSERT INTO paiements...
+DB --> MP: paiementId créé
+MP --> CP: Paiement créé
+
+CP -> SN: sendNotification(facultéId, "Nouveau paiement")
+SN --> DB: Enregistrer notification
+SN --> F: Email + notification web
+
+== Phase 2: Validation Facultad ==
+
+F -> CP: Accéder liste paiements en attente
+CP -> MP: getPaiementsEnAttente(facultéId)
+MP -> DB: SELECT paiements WHERE...
+DB --> MP: Liste paiements
+MP --> CP: Données paiements
+CP --> F: Afficher liste
+
+F -> CP: Valider paiement(paiementId, commentaires)
+CP -> MP: validatePaiementFaculte(paiementId, faculteId)
+MP -> DB: UPDATE paiements SET...
+DB --> MP: Mise à jour effectuée
+MP --> CP: Validation réussie
+
+CP -> SN: sendNotification(comptabilitéId, "Paiement validé par facultad")
+CP -> SN: sendNotification(etudiantId, "Paiement validé par facultad")
+SN --> DB: Enregistrer notifications
+SN --> C: Email + notification web
+SN --> E: Email + notification web
+
+== Phase 3: Validation Comptabilité ==
+
+C -> CP: Accéder liste paiements validés par facultad
+CP -> MP: getPaiementsValidesFaculte()
+MP -> DB: SELECT paiements WHERE...
+DB --> MP: Liste paiements
+MP --> CP: Données paiements
+CP --> C: Afficher liste
+
+C -> CP: Valider définitif paiement(paiementId)
+CP -> MP: validatePaiementComptabilite(paiementId)
+MP -> MP: Vérification fraude automatique
+MP -> DB: UPDATE paiements SET...
+MP -> MP: generateReçu(paiementId)
+MP -> DB: Générer numéro reçu unique
+
+MP --> CP: Validation + reçu généré
+CP -> SN: sendNotification(etudiantId, "Paiement validé définitivement")
+SN --> DB: Enregistrer notification
+SN --> E: Email avec reçu PDF
+
+== Phase 4: Archivage ==
+
+CP -> MP: archiverPaiement(paiementId)
+MP -> DB: INSERT INTO archives_paiements...
+DB --> MP: Paiement archivé
+MP -> DB: UPDATE paiements SET est_archive = 1
+DB --> MP: Archivé confirmé
+
+MP --> CP: Archivage terminé
+
+== Phase 5: Notifications Finales ==
+
+SN --> E: Notification succès + reçu
+SN --> F: Notification validation complétée
+SN --> C: Notification traitement terminé
+SN --> DB: Logger toutes actions
+
+@enduml

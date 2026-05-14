@@ -1,0 +1,66 @@
+@startuml title Flux d'analyse du Détecteur de Fraude - UPay
+
+start
+
+:Recevoir le chemin du fichier ;
+
+if (Fichier existe ?) then (non)
+  :Retourner Erreur "Fichier non trouvé";
+  stop
+else (oui)
+  
+  :Extraire l'extension du fichier;
+  
+  partition "Vérifications Communes" {
+    :Vérifier l'intégrité ;
+    if (Correspondance ?) then (non)
+      :Ajouter résultat échec;
+      :riskScore += 30;
+    else (oui)
+      :Ajouter résultat succès;
+    endif
+    
+    :Vérifier la taille du fichier;
+    if (Taille < 10KB ?) then (oui)
+      :Ajouter résultat échec;
+      :riskScore += 10;
+    else (oui)
+      :Ajouter résultat succès;
+    endif
+  }
+
+  partition "Analyse Spécifique par Type" {
+    if (Extension est image (jpg, png) ?) then (oui)
+      :Lire informations image;
+      if (Image lisible ?) then (non)
+        :riskScore += 40;
+      else (oui)
+        :Vérifier résolution;
+        :Analyser données EXIF;
+        :Chercher signatures logiciels d'édition;
+      endif
+    else if (Extension est PDF ?) then (oui)
+      :Vérifier signature PDF (%PDF-);
+      if (Valide ?) then (oui)
+        :Analyser Producteur;
+        :Extraire Date de modification;
+      else (non)
+        :riskScore += 40;
+      endif
+    endif
+  }
+
+  partition "Conclusion" {
+    :Calculer le niveau de risque global;
+    note right
+      Score >= 50 : High
+      Score >= 25 : Medium
+      Sinon : Low
+    end note
+    
+    :Retourner le tableau de résultats;
+  }
+endif
+
+stop
+@enduml

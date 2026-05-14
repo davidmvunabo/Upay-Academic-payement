@@ -1,0 +1,111 @@
+@startuml UPay_Activite_Paiement
+!theme plain
+title "UPay - Diagramme d'Activité : Processus de Paiement"
+
+start
+
+:Début du processus de paiement;
+
+partition "Étudiant" {
+  :Se connecter au système;
+  :Consulter frais dus;
+  if (Frais dus existants ?) then (Oui)
+    :Sélectionner frais à payer;
+    :Remplir formulaire paiement;
+    :Uploader bordereau de paiement;
+    :Soumettre paiement;
+  else (Non)
+    :Pas de frais à payer;
+    end
+  endif
+}
+
+partition "Système" {
+  :Enregistrer paiement en attente;
+  :Générer numéro transaction unique;
+  :Stocker bordereau de paiement;
+  :Logger l'action;
+  :Envoyer notification à la facultad;
+}
+
+partition "Faculté" {
+  :Recevoir notification nouveau paiement;
+  :Consulter détails du paiement;
+  if (Bordereau valide ?) then (Oui)
+    if (Montant correct ?) then (Oui)
+      :Valider paiement par facultad;
+      :Ajouter commentaires optionnels;
+    else (Non)
+      :Rejeter paiement;
+      :Spécifier motif de rejet;
+    endif
+  else (Non)
+    :Rejeter paiement (bordereau illisible);
+    :Spécifier motif de rejet;
+  endif
+}
+
+if (Paiement validé par facultad ?) then (Oui)
+  partition "Système" {
+    :Mettre à jour statut paiement;
+    :Envoyer notification à la comptabilité;
+    :Logger validation facultad;
+  }
+  
+  partition "Comptabilité" {
+    :Recevoir notification paiement à valider;
+    :Consulter détails paiement;
+    :Vérifier bordereau;
+    
+    if (Paiement authentique ?) then (Oui)
+      if (Montant correspond ?) then (Oui)
+        :Valider définitivement paiement;
+        :Générer numéro de reçu;
+      else (Non)
+        :Rejeter paiement (montant incorrect);
+        :Spécifier motif de rejet;
+      endif
+    else (Non)
+      :Rejeter paiement (fraude détectée);
+      :Spécifier motif de rejet;
+      :Déclencher analyse de fraude;
+    endif
+  }
+  
+  if (Paiement validé définitivement ?) then (Oui)
+    partition "Système" {
+      :Générer reçu PDF;
+      :Envoyer reçu par email;
+      :Archiver paiement;
+      :Mettre à jour solde étudiant;
+      :Envoyer notifications de confirmation;
+      :Logger validation finale;
+    }
+  else (Non)
+    partition "Système" {
+      :Mettre à jour statut paiement;
+      :Envoyer notification de rejet à l'étudiant;
+      :Logger rejet;
+    }
+  endif
+else (Non)
+  partition "Système" {
+    :Mettre à jour statut paiement;
+    :Envoyer notification de rejet à l'étudiant;
+    :Logger rejet;
+  }
+endif
+
+if (Paiement en attente ?) then (Oui)
+  :Rester en attente;
+else
+  if (Paiement rejeté ?) then (Oui)
+    :Paiement rejeté définitivement;
+  else (Non)
+    :Paiement validé et archivé;
+  endif
+endif
+
+stop
+
+@enduml
